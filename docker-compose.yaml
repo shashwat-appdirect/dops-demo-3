@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dops-demo-3
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - FIRESTORE_SUBSET_ID=${FIRESTORE_SUBSET_ID:-workshop-2024}
+      # Container path - always /app/serviceAccount.json when file is mounted
+      - FIREBASE_SERVICE_ACCOUNT_PATH=/app/serviceAccount.json
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT:-}
+      - GCP_PROJECT=${GCP_PROJECT:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
+      - SESSION_SECRET=${SESSION_SECRET:-change-this-secret-in-production}
+      - CORS_ORIGIN=${CORS_ORIGIN:-}
+      - ENV=${ENV:-local}
+      - STATIC_DIR=/app/static
+    env_file:
+      - .env
+    volumes:
+      # Mount service account file: use FIREBASE_SERVICE_ACCOUNT_PATH from .env (host path) 
+      # and mount it to /app/serviceAccount.json in container
+      # Note: We need the host path from .env, but container env var should be /app/serviceAccount.json
+      - ${FIREBASE_SERVICE_ACCOUNT_PATH}:/app/serviceAccount.json:ro
+    restart: unless-stopped
